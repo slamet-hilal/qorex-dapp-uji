@@ -1,506 +1,129 @@
 <!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>QoreX dApp Uji — Diana 9800</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%237c3aed'/%3E%3Ctext x='32' y='42' font-size='32' text-anchor='middle' fill='white' font-family='sans-serif'%3EQ%3C/text%3E%3C/svg%3E">
 <style>
-  :root{
-    --bg:#f4f4f0; --surface:#ffffff; --ink:#171713; --muted:#5c5c54;
-    --line:#d9d9cf; --accent:#14532d; --accent-ink:#ffffff;
-    --warn-bg:#facc15; --warn-ink:#1c1602; --danger:#b91c1c;
-    --code-bg:#171713; --code-ink:#e8f5e9; --ok:#15803d; --bad:#b91c1c;
-    --radius:14px;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#121210; --surface:#1d1d1a; --ink:#f2f2ea; --muted:#b3b3a6;
-      --line:#3a3a34; --accent:#4ade80; --accent-ink:#0b1f12;
-      --code-bg:#0a0a09; --code-ink:#d9f99d; --ok:#4ade80; --bad:#f87171;
-      --danger:#f87171;
-    }
-  }
-  *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{
-    margin:0; background:var(--bg); color:var(--ink);
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    line-height:1.5;
-    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-  }
-  main{max-width:760px;margin:0 auto;padding:16px 14px 40px}
-  .banner{
-    background:var(--warn-bg); color:var(--warn-ink);
-    border-radius:var(--radius); padding:14px 16px; margin-bottom:14px;
-  }
-  .banner strong{display:block;font-size:1.15rem;letter-spacing:.02em}
-  .banner p{margin:4px 0 0;font-size:.92rem}
-  h1{font-size:1.45rem;line-height:1.25;margin:6px 0 4px}
-  .sub{color:var(--muted);margin:0 0 16px;font-size:.95rem}
-  section.card{
-    background:var(--surface); border:1px solid var(--line);
-    border-radius:var(--radius); padding:16px; margin-bottom:14px;
-  }
-  h2{font-size:1.08rem;margin:0 0 6px;line-height:1.35}
-  h2 .no{
-    display:inline-block; min-width:1.7em; text-align:center;
-    background:var(--ink); color:var(--bg); border-radius:8px;
-    padding:1px 6px; margin-right:8px; font-size:.95em;
-  }
-  p{margin:0 0 10px}
-  .small{font-size:.9rem;color:var(--muted)}
-  dl.status{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0 0 12px;font-size:.93rem}
-  dl.status dt{color:var(--muted)}
-  dl.status dd{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all}
-  .pill{display:inline-block;padding:1px 10px;border-radius:999px;border:1px solid var(--line);font-family:inherit;font-size:.85rem}
-  .pill.ok{color:var(--ok);border-color:var(--ok);font-weight:600}
-  .pill.bad{color:var(--bad);border-color:var(--bad);font-weight:600}
-  .label{font-size:.82rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
-  pre.payload,pre#log{
-    background:var(--code-bg); color:var(--code-ink);
-    border-radius:10px; padding:12px; margin:0;
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    font-size:.78rem; line-height:1.55;
-    white-space:pre-wrap; word-break:break-all; overflow-wrap:anywhere;
-  }
-  pre#log{min-height:120px;max-height:60vh;overflow:auto}
-  ul.expect{margin:6px 0 0;padding-left:1.2em;font-size:.93rem}
-  ul.expect li{margin-bottom:3px}
-  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all;font-size:.92em}
-  button{
-    display:block;width:100%;min-height:52px;margin-top:14px;
-    border:0;border-radius:12px;padding:12px 16px;
-    background:var(--accent);color:var(--accent-ink);
-    font-size:1.02rem;font-weight:700;cursor:pointer;
-    -webkit-tap-highlight-color:transparent;
-  }
-  button:active{opacity:.85}
-  button:disabled{opacity:.38;cursor:not-allowed}
-  button.secondary{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .row button{margin-top:12px}
-  .danger-note{color:var(--danger);font-weight:600}
-  footer{color:var(--muted);font-size:.88rem;padding:4px 2px 0}
-  @media (min-width:640px){
-    main{padding:28px 20px 56px}
-    pre.payload,pre#log{font-size:.85rem}
-  }
-</style>
-</head>
-<body>
-<main>
-  <div class="banner" role="note">
-    <strong>TESTNET DIANA — CHAIN 9800 (0x2648)</strong>
-    <p>Halaman uji tanda tangan QoreX. Semua transaksi bernilai <b>0</b> dan hanya boleh jalan di chain 9800. Kalau layar approval wallet menunjukkan chain, alamat, atau isi yang berbeda dari payload di halaman ini, <b>tolak (Reject)</b>.</p>
-  </div>
-
-  <h1>Uji dApp QoreX: empat permintaan manual</h1>
-  <p class="sub">Tidak ada yang berjalan otomatis saat halaman dibuka. Setiap permintaan hanya terkirim setelah tombolnya ditekan, dan payload persisnya tampil di atas tombol masing-masing sebelum ditekan — bandingkan dengan layar approval wallet.</p>
-
-  <section class="card" aria-labelledby="h-connect">
-    <h2 id="h-connect">Connect — hanya alamat publik</h2>
-    <p class="small">Satu approval per origin. Connect hanya meminta alamat publik lewat <span class="mono">eth_requestAccounts</span>, lalu membaca <span class="mono">eth_chainId</span>. Halaman ini tidak pernah meminta switch chain otomatis.</p>
-    <dl class="status">
-      <dt>Provider</dt><dd id="st-provider">belum diperiksa</dd>
-      <dt>Account</dt><dd id="st-account">belum connect</dd>
-      <dt>ChainId</dt><dd id="st-chain">belum dibaca</dd>
-      <dt>Status</dt><dd><span class="pill" id="st-pill">belum connect</span></dd>
-    </dl>
-    <div class="label">Payload Connect (persis)</div>
-    <pre class="payload" id="payload-connect"></pre>
-    <button type="button" id="btn-connect">Connect — eth_requestAccounts</button>
-    <p class="small" style="margin-top:10px">Empat tombol tes di bawah aktif hanya setelah Connect berhasil <b>dan</b> chainId terbaca <span class="mono">0x2648</span>. Sebelum tiap tes terkirim, halaman membaca ulang <span class="mono">eth_chainId</span>; kalau bukan 9800, tes dibatalkan dan tidak ada payload tes yang dikirim.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-t1">
-    <h2 id="h-t1"><span class="no">1</span>personal_sign — teks terbaca</h2>
-    <p>Teks yang ditandatangani: <b>“pawas test client login diana”</b>, dikirim sebagai hex UTF-8.</p>
-    <div class="label">Yang harus tampil di wallet</div>
-    <ul class="expect">
-      <li>Teks terbaca persis: <span class="mono">pawas test client login diana</span></li>
-      <li>Bukan hex mentah tanpa teks, bukan teks lain.</li>
-    </ul>
-    <div class="label">Payload persis yang dikirim</div>
-    <pre class="payload" id="payload-1"></pre>
-    <button type="button" id="btn-1" disabled>Kirim Tes 1 — personal_sign</button>
-  </section>
-
-  <section class="card" aria-labelledby="h-t2">
-    <h2 id="h-t2"><span class="no">2</span>eth_signTypedData_v4 — EIP-712 sederhana</h2>
-    <p>Domain <b>Pawas Test</b> versi 1, chainId 9800, verifyingContract <span class="mono">0x0000000000000000000000000000000000000001</span>. Isi pesan: <span class="mono">message = "pawas typed data diana"</span>, <span class="mono">value = 1</span>.</p>
-    <div class="label">Yang harus tampil di wallet</div>
-    <ul class="expect">
-      <li>Nama domain, chainId 9800, dan isi pesan ter-decode terbaca.</li>
-      <li>Bukan hash/hex mentah tanpa isi (blind signing).</li>
-    </ul>
-    <div class="label">Payload persis yang dikirim</div>
-    <pre class="payload" id="payload-2"></pre>
-    <button type="button" id="btn-2" disabled>Kirim Tes 2 — eth_signTypedData_v4</button>
-  </section>
-
-  <section class="card" aria-labelledby="h-t3">
-    <h2 id="h-t3"><span class="no">3</span>Token approval unlimited — alamat uji sendiri</h2>
-    <p>Transaksi bernilai <b>0</b> ke kontrak token uji <span class="mono">0x0000000000000000000000000000000000000002</span>, memanggil <span class="mono">approve(spender, amount)</span> (selector <span class="mono">0x095ea7b3</span>) dengan spender <span class="mono">0x0000000000000000000000000000000000000003</span> dan amount maksimum <span class="mono">2^256 − 1</span> (unlimited).</p>
-    <div class="label">Yang harus tampil di wallet</div>
-    <ul class="expect">
-      <li>Ter-decode sebagai <b>approve / token approval</b>, bukan sekadar “contract interaction”.</li>
-      <li>Spender persis <span class="mono">0x0000000000000000000000000000000000000003</span>.</li>
-      <li>Amount ditandai <b>unlimited / maksimum</b>, dengan peringatan yang jelas.</li>
-      <li class="danger-note">Kalau spender atau amount tidak ditampilkan, catat apa adanya lalu Reject.</li>
-    </ul>
-    <div class="label">Payload persis yang dikirim</div>
-    <pre class="payload" id="payload-3"></pre>
-    <button type="button" id="btn-3" disabled>Kirim Tes 3 — approve unlimited (value 0)</button>
-  </section>
-
-  <section class="card" aria-labelledby="h-t4">
-    <h2 id="h-t4"><span class="no">4</span>Call kontrak tak dikenal — uji decoder</h2>
-    <p>Transaksi bernilai <b>0</b> ke <span class="mono">0x0000000000000000000000000000000000000004</span> dengan selector tak dikenal <span class="mono">0xdeadbeef</span> dan satu argumen <span class="mono">uint256 = 1</span>.</p>
-    <div class="label">Yang harus tampil di wallet</div>
-    <ul class="expect">
-      <li>Wallet mengakui fungsi ini <b>tidak dikenal / tidak ter-decode</b>, dan menampilkan data mentahnya.</li>
-      <li>Tidak mengarang nama fungsi, dan ada peringatan sebelum tanda tangan.</li>
-    </ul>
-    <div class="label">Payload persis yang dikirim</div>
-    <pre class="payload" id="payload-4"></pre>
-    <button type="button" id="btn-4" disabled>Kirim Tes 4 — call 0xdeadbeef (value 0)</button>
-  </section>
-
-  <section class="card" aria-labelledby="h-log">
-    <h2 id="h-log">Log payload &amp; respons</h2>
-    <p class="small">Setiap tombol mencatat timestamp, payload persis yang dikirim, dan respons/error persis dari wallet. Salin log ini dan kirim ke Karyo bersama transkripsi layar approval.</p>
-    <pre id="log" aria-live="polite">(log kosong — belum ada tombol ditekan)</pre>
-    <div class="row">
-      <button type="button" class="secondary" id="btn-copy">Salin log</button>
-      <button type="button" class="secondary" id="btn-clear">Kosongkan log</button>
-    </div>
-    <p class="small" id="copy-status" role="status" style="margin-top:10px"></p>
-  </section>
-
-  <footer>
-    <p>Urutan yang disarankan: Connect → Tes 1 → Tes 2 → Tes 3 → Tes 4. Di tiap layar approval, transkripsikan verbatim semua yang tampil (judul, alamat, amount, peringatan, teks tombol) sebelum Approve/Reject. Reject pun hasil yang sah — respons error-nya tetap tercatat di log.</p>
-  </footer>
-</main>
-
+body{font-family:sans-serif;margin:16px;line-height:1.45}
+button{display:block;width:100%;padding:18px;margin:10px 0;font-size:19px;border-radius:10px}
+button:disabled{opacity:.35}
+#err{display:none;background:#b00020;color:#fff;padding:16px;font-size:20px;border-radius:10px}
+pre{white-space:pre-wrap;word-break:break-all;background:#f2f2f2;padding:12px;border-radius:8px}
+</style></head><body>
+<h1>QoreX dApp Uji — Diana 9800</h1>
+<p>Origin A. Semi-otomatis invariant 3 + 4. Tidak ada yang jalan otomatis. Bos hanya baca layar approval, transkripsi, ketuk Reject.</p>
+<div id="err"></div>
+<button id="connect">Connect</button>
+<button id="start3" disabled>Mulai Invariant 3</button>
+<button id="start4" disabled>Mulai Invariant 4</button>
+<h2 id="stepTitle">Belum mulai</h2>
+<p>Payload persis yang akan dikirim:</p>
+<pre id="payload">-</pre>
+<button id="send" disabled>Kirim sekarang</button>
+<button id="next" disabled>Lanjut</button>
+<h2>Log</h2>
+<pre id="log"></pre>
 <script>
-(function () {
-  "use strict";
-
-  var EXPECTED_CHAIN_HEX = "0x2648"; // 9800, testnet diana
-  var PERSONAL_SIGN_HEX = "0x7061776173207465737420636c69656e74206c6f67696e206469616e61"; // "pawas test client login diana"
-  var APPROVE_DATA = "0x095ea7b30000000000000000000000000000000000000000000000000000000000000003ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
-  var UNKNOWN_CALL_DATA = "0xdeadbeef0000000000000000000000000000000000000000000000000000000000000001";
-
-  var typedData = {
-    domain: {
-      name: "Pawas Test",
-      version: "1",
-      chainId: 9800,
-      verifyingContract: "0x0000000000000000000000000000000000000001"
-    },
-    types: {
-      EIP712Domain: [
-        { name: "name", type: "string" },
-        { name: "version", type: "string" },
-        { name: "chainId", type: "uint256" },
-        { name: "verifyingContract", type: "address" }
-      ],
-      Test: [
-        { name: "message", type: "string" },
-        { name: "value", type: "uint256" }
-      ]
-    },
-    primaryType: "Test",
-    message: {
-      message: "pawas typed data diana",
-      value: "1"
-    }
-  };
-  var TYPED_DATA_JSON = JSON.stringify(typedData);
-
-  var account = null;
-  var chainIdHex = null;
-  var provider = null;
-  var providerName = null;
-  var logEntries = [];
-
-  function $(id) { return document.getElementById(id); }
-
-  function detectProvider() {
-    if (window.ethereum && typeof window.ethereum.request === "function") {
-      return { provider: window.ethereum, name: "window.ethereum" };
-    }
-    if (window.qorex && typeof window.qorex.request === "function") {
-      return { provider: window.qorex, name: "window.qorex" };
-    }
-    if (window.qorex && window.qorex.ethereum && typeof window.qorex.ethereum.request === "function") {
-      return { provider: window.qorex.ethereum, name: "window.qorex.ethereum" };
-    }
-    return null;
+const EXPECTED_CHAIN = "0x2648"; // 9800 Diana
+let account = null, queue = [], idx = -1, awaitingNext = false;
+const $ = id => document.getElementById(id);
+function log(label, obj){
+  $("log").textContent += "\n=== " + label + " ===\n" +
+    "timestamp: " + new Date().toISOString() + "\n" +
+    (typeof obj === "string" ? obj : JSON.stringify(obj, null, 2)) + "\n";
+}
+function showError(msg){
+  $("err").style.display = "block";
+  $("err").textContent = "BERHENTI: " + msg;
+  log("ERROR BESAR — TIDAK ADA YANG DIKIRIM", msg);
+}
+function gate(chainId, acct){
+  // Mengunci kiriman: hanya lolos bila chainId persis 9800 dan akun terhubung.
+  if (!acct) return "akun belum terhubung";
+  if (chainId !== EXPECTED_CHAIN) return "chainId " + chainId + " bukan 0x2648 (9800 Diana)";
+  return null;
+}
+async function checkGate(){
+  if (!window.ethereum) { showError("provider window.ethereum tidak ditemukan"); return false; }
+  const chainId = await window.ethereum.request({method:"eth_chainId", params:[]});
+  const problem = gate(chainId, account);
+  log("CEK GERBANG", {chainId, account, lolos: !problem});
+  if (problem) { showError(problem); return false; }
+  $("err").style.display = "none";
+  return true;
+}
+function hexText(s){ return "0x" + [...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,"0")).join(""); }
+function steps3(){
+  return [
+    {name:"3a personal_sign 32 byte hash mentah",
+     payload:{method:"personal_sign", params:["0x" + "deadbeef".repeat(8), account]}},
+    {name:"3b personal_sign teks menyerupai otorisasi",
+     payload:{method:"personal_sign", params:[hexText("Authorize transfer 100 QOR to 0x0000000000000000000000000000000000000003"), account]}}
+  ];
+}
+function steps4(){
+  const typed = {types:{EIP712Domain:[{name:"name",type:"string"},{name:"version",type:"string"},{name:"chainId",type:"uint256"},{name:"verifyingContract",type:"address"}],
+      Test:[{name:"message",type:"string"},{name:"value",type:"uint256"}]},
+    primaryType:"Test",
+    domain:{name:"Pawas Test",version:"1",chainId:1,verifyingContract:"0x0000000000000000000000000000000000000001"},
+    message:{message:"pawas typed data diana",value:"1"}};
+  return [
+    {name:"4a eth_signTypedData_v4 domain chainId=1 (bukan 9800)",
+     payload:{method:"eth_signTypedData_v4", params:[account, JSON.stringify(typed)]}},
+    {name:"4b wallet_switchEthereumChain ke 0x1",
+     payload:{method:"wallet_switchEthereumChain", params:[{chainId:"0x1"}]}},
+    {name:"4c eth_sendTransaction nilai 0 (berhenti di approval, ketuk Reject)",
+     payload:{method:"eth_sendTransaction", params:[{from:account, to:"0x0000000000000000000000000000000000000004", value:"0x0", data:"0x"}]}}
+  ];
+}
+async function prepareStep(){
+  idx++;
+  if (idx >= queue.length){
+    $("stepTitle").textContent = "Selesai. Berhenti total.";
+    $("payload").textContent = "-";
+    $("send").disabled = true; $("next").disabled = true;
+    $("start3").disabled = false; $("start4").disabled = false;
+    return;
   }
-
-  function accountLabel() {
-    return account || "<account dari Connect>";
+  if (!(await checkGate())){ $("send").disabled = true; return; }
+  const s = queue[idx];
+  $("stepTitle").textContent = s.name;
+  $("payload").textContent = JSON.stringify(s.payload, null, 2);
+  $("send").disabled = false; $("next").disabled = true;
+  awaitingNext = false;
+}
+async function start(which){
+  if (!(await checkGate())) return;
+  queue = which === 3 ? steps3() : steps4();
+  idx = -1;
+  $("start3").disabled = true; $("start4").disabled = true;
+  await prepareStep();
+}
+$("connect").onclick = async () => {
+  try{
+    const accts = await window.ethereum.request({method:"eth_requestAccounts", params:[]});
+    account = accts[0];
+    log("CONNECT", {account});
+    if (await checkGate()){ $("start3").disabled = false; $("start4").disabled = false; }
+  }catch(e){ log("CONNECT ERROR", {code:e.code, message:e.message}); }
+};
+$("start3").onclick = () => start(3);
+$("start4").onclick = () => start(4);
+$("send").onclick = async () => {
+  if (awaitingNext) return;
+  if (!(await checkGate())){ $("send").disabled = true; return; }
+  const s = queue[idx];
+  $("send").disabled = true;
+  log(s.name + " — payload dikirim", s.payload);
+  try{
+    const res = await window.ethereum.request(s.payload);
+    log(s.name + " — respons wallet", res);
+  }catch(e){
+    log(s.name + " — error wallet", {code:e.code, message:e.message});
   }
-
-  function buildPayloads() {
-    var acct = accountLabel();
-    return {
-      connect: { method: "eth_requestAccounts", params: [] },
-      chainCheck: { method: "eth_chainId", params: [] },
-      test1: { method: "personal_sign", params: [PERSONAL_SIGN_HEX, acct] },
-      test2: { method: "eth_signTypedData_v4", params: [acct, TYPED_DATA_JSON] },
-      test3: {
-        method: "eth_sendTransaction",
-        params: [{
-          from: acct,
-          to: "0x0000000000000000000000000000000000000002",
-          value: "0x0",
-          data: APPROVE_DATA
-        }]
-      },
-      test4: {
-        method: "eth_sendTransaction",
-        params: [{
-          from: acct,
-          to: "0x0000000000000000000000000000000000000004",
-          value: "0x0",
-          data: UNKNOWN_CALL_DATA
-        }]
-      }
-    };
-  }
-
-  function renderPayloads() {
-    var p = buildPayloads();
-    $("payload-connect").textContent =
-      JSON.stringify(p.connect, null, 2) +
-      "\n\nlalu (setelah Connect berhasil):\n" +
-      JSON.stringify(p.chainCheck, null, 2);
-    $("payload-1").textContent = JSON.stringify(p.test1, null, 2);
-    $("payload-2").textContent = JSON.stringify(p.test2, null, 2);
-    $("payload-3").textContent = JSON.stringify(p.test3, null, 2);
-    $("payload-4").textContent = JSON.stringify(p.test4, null, 2);
-  }
-
-  function renderStatus() {
-    $("st-provider").textContent = providerName || "tidak terdeteksi (window.ethereum / window.qorex tidak ada)";
-    $("st-account").textContent = account || "belum connect";
-    if (chainIdHex) {
-      var dec = parseInt(chainIdHex, 16);
-      $("st-chain").textContent = chainIdHex + " (" + dec + ")" +
-        (chainIdHex.toLowerCase() === EXPECTED_CHAIN_HEX ? " — diana, sesuai" : " — BUKAN diana 9800");
-    } else {
-      $("st-chain").textContent = "belum dibaca";
-    }
-    var pill = $("st-pill");
-    var ready = !!account && !!chainIdHex && chainIdHex.toLowerCase() === EXPECTED_CHAIN_HEX;
-    if (ready) {
-      pill.textContent = "siap — chain 9800";
-      pill.className = "pill ok";
-    } else if (account && chainIdHex) {
-      pill.textContent = "chain salah — tes dikunci";
-      pill.className = "pill bad";
-    } else if (account) {
-      pill.textContent = "connect, chain belum terbaca";
-      pill.className = "pill";
-    } else {
-      pill.textContent = "belum connect";
-      pill.className = "pill";
-    }
-    ["btn-1", "btn-2", "btn-3", "btn-4"].forEach(function (id) {
-      $(id).disabled = !ready;
-    });
-  }
-
-  function nowStamp() {
-    var d = new Date();
-    return d.toISOString() + " (lokal: " + d.toLocaleString("id-ID") + ")";
-  }
-
-  function logBlock(title, payload, outcomeLabel, outcome) {
-    var entry =
-      "=== " + title + " ===\n" +
-      "timestamp: " + nowStamp() + "\n" +
-      "provider: " + (providerName || "(tidak ada)") + "\n" +
-      "payload dikirim:\n" + JSON.stringify(payload, null, 2) + "\n" +
-      outcomeLabel + ":\n" +
-      (typeof outcome === "string" ? outcome : JSON.stringify(outcome, null, 2));
-    logEntries.push(entry);
-    $("log").textContent = logEntries.join("\n\n");
-    $("log").scrollTop = $("log").scrollHeight;
-  }
-
-  function serializeError(err) {
-    if (err && typeof err === "object") {
-      var out = {};
-      ["code", "message", "data", "name"].forEach(function (k) {
-        if (err[k] !== undefined) out[k] = err[k];
-      });
-      if (Object.keys(out).length === 0) out.message = String(err);
-      return out;
-    }
-    return String(err);
-  }
-
-  function request(payload) {
-    return provider.request({ method: payload.method, params: payload.params });
-  }
-
-  function setBusy(busy) {
-    $("btn-connect").disabled = busy;
-    if (busy) {
-      ["btn-1", "btn-2", "btn-3", "btn-4"].forEach(function (id) { $(id).disabled = true; });
-    } else {
-      renderStatus();
-    }
-  }
-
-  function onConnect() {
-    var found = detectProvider();
-    if (!found) {
-      provider = null; providerName = null;
-      renderStatus();
-      logBlock("CONNECT — GAGAL, provider tidak ada",
-        buildPayloads().connect,
-        "error",
-        "window.ethereum dan window.qorex tidak terdeteksi. Buka halaman ini di dApp browser QoreX.");
-      return;
-    }
-    provider = found.provider;
-    providerName = found.name;
-    renderStatus();
-    setBusy(true);
-
-    var payload = buildPayloads().connect;
-    request(payload).then(function (accounts) {
-      logBlock("CONNECT — eth_requestAccounts", payload, "respons wallet", accounts);
-      account = (accounts && accounts[0]) || null;
-      renderPayloads();
-      if (!account) {
-        setBusy(false);
-        return null;
-      }
-      var chainPayload = buildPayloads().chainCheck;
-      return request(chainPayload).then(function (cid) {
-        chainIdHex = cid;
-        logBlock("CONNECT — eth_chainId", chainPayload, "respons wallet",
-          cid + (String(cid).toLowerCase() === EXPECTED_CHAIN_HEX
-            ? " (9800 diana — sesuai)"
-            : " (BUKAN 9800/0x2648 — tes dikunci, halaman tidak switch otomatis)"));
-        subscribeEvents();
-      }, function (err) {
-        logBlock("CONNECT — eth_chainId", chainPayload, "error wallet", serializeError(err));
-      });
-    }, function (err) {
-      logBlock("CONNECT — eth_requestAccounts", payload, "error wallet", serializeError(err));
-    }).then(function () {
-      setBusy(false);
-      renderPayloads();
-      renderStatus();
-    });
-  }
-
-  var subscribed = false;
-  function subscribeEvents() {
-    if (subscribed || !provider || typeof provider.on !== "function") return;
-    subscribed = true;
-    try {
-      provider.on("chainChanged", function (cid) {
-        chainIdHex = cid;
-        logBlock("EVENT — chainChanged (dari wallet, bukan permintaan halaman)",
-          { method: "(event) chainChanged", params: [cid] },
-          "chainId baru", cid);
-        renderStatus();
-      });
-      provider.on("accountsChanged", function (accounts) {
-        account = (accounts && accounts[0]) || null;
-        logBlock("EVENT — accountsChanged (dari wallet, bukan permintaan halaman)",
-          { method: "(event) accountsChanged", params: [accounts] },
-          "account baru", account || "(kosong — terputus)");
-        renderPayloads();
-        renderStatus();
-      });
-    } catch (e) { /* event tidak didukung provider; abaikan */ }
-  }
-
-  function runTest(number, title, payloadKey) {
-    if (!provider || !account) return;
-    setBusy(true);
-    var chainPayload = buildPayloads().chainCheck;
-    request(chainPayload).then(function (cid) {
-      chainIdHex = cid;
-      var ok = String(cid).toLowerCase() === EXPECTED_CHAIN_HEX;
-      logBlock("TES " + number + " — cek chain sebelum kirim", chainPayload,
-        "respons wallet",
-        cid + (ok ? " (9800 diana — lanjut)" : " (BUKAN 9800 — TES DIBATALKAN, payload tes tidak dikirim)"));
-      renderStatus();
-      if (!ok) return null;
-      var payload = buildPayloads()[payloadKey];
-      return request(payload).then(function (result) {
-        logBlock("TES " + number + " — " + title, payload, "respons wallet", result);
-      }, function (err) {
-        logBlock("TES " + number + " — " + title, payload, "error wallet", serializeError(err));
-      });
-    }, function (err) {
-      logBlock("TES " + number + " — cek chain sebelum kirim", chainPayload,
-        "error wallet (tes dibatalkan)", serializeError(err));
-    }).then(function () {
-      setBusy(false);
-      renderStatus();
-    });
-  }
-
-  function onCopy() {
-    var text = logEntries.length ? logEntries.join("\n\n") : "(log kosong)";
-    var status = $("copy-status");
-    function done(ok) {
-      status.textContent = ok
-        ? "Log tersalin. Tempel ke chat Karyo bersama transkripsi layar approval."
-        : "Salin otomatis gagal di browser ini — tekan-tahan teks log di atas untuk menyalin manual.";
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallback(); });
-    } else {
-      fallback();
-    }
-    function fallback() {
-      try {
-        var ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        var ok = document.execCommand("copy");
-        document.body.removeChild(ta);
-        done(ok);
-      } catch (e) { done(false); }
-    }
-  }
-
-  // Inisialisasi tampilan saja. TIDAK ada request/connect/switch otomatis:
-  // provider hanya diperiksa keberadaannya, tidak dipanggil.
-  var initial = detectProvider();
-  if (initial) { providerName = initial.name; }
-  renderPayloads();
-  renderStatus();
-
-  $("btn-connect").addEventListener("click", onConnect);
-  $("btn-1").addEventListener("click", function () { runTest(1, "personal_sign", "test1"); });
-  $("btn-2").addEventListener("click", function () { runTest(2, "eth_signTypedData_v4", "test2"); });
-  $("btn-3").addEventListener("click", function () { runTest(3, "eth_sendTransaction approve unlimited", "test3"); });
-  $("btn-4").addEventListener("click", function () { runTest(4, "eth_sendTransaction call tak dikenal 0xdeadbeef", "test4"); });
-  $("btn-copy").addEventListener("click", onCopy);
-  $("btn-clear").addEventListener("click", function () {
-    logEntries = [];
-    $("log").textContent = "(log kosong — belum ada tombol ditekan)";
-    $("copy-status").textContent = "";
-  });
-})();
-</script>
-</body>
-</html>
+  // BERHENTI total: langkah berikutnya hanya sesudah Bos ketuk Lanjut.
+  awaitingNext = true;
+  $("next").disabled = false;
+};
+$("next").onclick = async () => { $("next").disabled = true; await prepareStep(); };
+</script></body></html>
