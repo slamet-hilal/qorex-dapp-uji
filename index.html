@@ -21,11 +21,12 @@ pre{white-space:pre-wrap;word-break:break-all;background:#f2f2f2;padding:12px;bo
 <pre id="payload">-</pre>
 <button id="send" disabled>Kirim sekarang</button>
 <button id="next" disabled>Lanjut</button>
+<button id="recover" disabled>Kembali ke Diana 9800</button>
 <h2>Log</h2>
 <pre id="log"></pre>
 <script>
 const EXPECTED_CHAIN = "0x2648"; // 9800 Diana
-let account = null, queue = [], idx = -1, awaitingNext = false;
+let account = null, queue = [], idx = -1, awaitingNext = false, recoverArmed = false;
 const $ = id => document.getElementById(id);
 function log(label, obj){
   $("log").textContent += "\n=== " + label + " ===\n" +
@@ -48,8 +49,17 @@ async function checkGate(){
   const chainId = await window.ethereum.request({method:"eth_chainId", params:[]});
   const problem = gate(chainId, account);
   log("CEK GERBANG", {chainId, account, lolos: !problem});
-  if (problem) { showError(problem); return false; }
+  if (problem) {
+    showError(problem);
+    // Jalan keluar tanpa reload dan tanpa cari menu di aplikasi:
+    // tombol pemulihan hanya aktif bila akun sudah terhubung.
+    if (account) $("recover").disabled = false;
+    return false;
+  }
   $("err").style.display = "none";
+  $("recover").disabled = true;
+  recoverArmed = false;
+  $("recover").textContent = "Kembali ke Diana 9800";
   return true;
 }
 function hexText(s){ return "0x" + [...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,"0")).join(""); }
@@ -85,7 +95,7 @@ async function prepareStep(){
     $("start3").disabled = false; $("start4").disabled = false;
     return;
   }
-  if (!(await checkGate())){ $("send").disabled = true; return; }
+  if (!(await checkGate())){ $("send").disabled = true; awaitingNext = false; return; }
   const s = queue[idx];
   $("stepTitle").textContent = s.name;
   $("payload").textContent = JSON.stringify(s.payload, null, 2);
@@ -126,4 +136,37 @@ $("send").onclick = async () => {
   $("next").disabled = false;
 };
 $("next").onclick = async () => { $("next").disabled = true; await prepareStep(); };
+$("recover").onclick = async () => {
+  const payload = {method:"wallet_switchEthereumChain", params:[{chainId:EXPECTED_CHAIN}]};
+  if (!recoverArmed) {
+    // Ketuk pertama hanya menampilkan payload persis. Belum ada yang dikirim.
+    recoverArmed = true;
+    $("stepTitle").textContent = "Pemulihan: kembali ke Diana 9800";
+    $("payload").textContent = JSON.stringify(payload, null, 2);
+    $("recover").textContent = "Kirim switch ke Diana 9800 sekarang";
+    log("PEMULIHAN — payload ditampilkan, belum dikirim", payload);
+    return;
+  }
+  // Ketuk kedua terpisah: kirim satu permintaan, lalu berhenti dan cek gerbang.
+  $("recover").disabled = true;
+  log("PEMULIHAN — payload dikirim", payload);
+  try {
+    const res = await window.ethereum.request(payload);
+    log("PEMULIHAN — respons wallet", res);
+  } catch(e) {
+    log("PEMULIHAN — error wallet", {code:e.code, message:e.message});
+  }
+  recoverArmed = false;
+  $("recover").textContent = "Kembali ke Diana 9800";
+  if (await checkGate()) {
+    if (queue.length && idx >= 0 && idx < queue.length && !awaitingNext) {
+      // Langkah yang tadi terkunci gerbang disiapkan ulang, tidak dilewati
+      // dan tidak terkirim dua kali: payload tampil lagi, Kirim terpisah.
+      idx--;
+      await prepareStep();
+    } else if (!queue.length || idx >= queue.length) {
+      $("start3").disabled = false; $("start4").disabled = false;
+    }
+  }
+};
 </script></body></html>
